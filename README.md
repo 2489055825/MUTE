@@ -29,6 +29,17 @@ export MUTE_ROOT="$PWD"
 prepared features. The SMILES source workbook required by the CSV feature
 generation check is pending. The MIB data package is distributed separately.
 
+## MIB data package
+
+Download the complete MIB retraining package from NJU Box.
+
+- [NJU Box file page](https://box.nju.edu.cn/f/83774377e0f3460e8522/)
+- [Direct download](https://box.nju.edu.cn/seafhttp/f/83774377e0f3460e8522/?op=view)
+
+After downloading, extract `MUTE_MIB_20261128.zip` into the MUTE project root.
+The archive preserves paths beginning with `data/`, so the files are placed in
+the locations expected by the training and inference workflows.
+
 ## Licenses
 
 MUTE source code is under the [MIT License](LICENSE). The official MUTE model
