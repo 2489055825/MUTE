@@ -1,0 +1,72 @@
+{
+  "entries": [
+    {
+      "concentration": "0.1nM",
+      "id": 1,
+      "time": "24h"
+    },
+    {
+      "concentration": "0.1nM",
+      "id": 2,
+      "time": "48h"
+    },
+    {
+      "concentration": "1nM",
+      "id": 3,
+      "time": "24h"
+    },
+    {
+      "concentration": "1nM",
+      "id": 4,
+      "time": "48h"
+    },
+    {
+      "concentration": "10nM",
+      "id": 5,
+      "time": "24h"
+    },
+    {
+      "concentration": "10nM",
+      "id": 6,
+      "time": "48h"
+    },
+    {
+      "concentration": "50nM",
+      "id": 7,
+      "time": "24h"
+    },
+    {
+      "concentration": "50nM",
+      "id": 8,
+      "time": "48h"
+    },
+    {
+      "concentration": "50nM",
+      "id": 9,
+      "time": "72h"
+    },
+    {
+      "concentration": "100nM",
+      "id": 10,
+      "time": "48h"
+    },
+    {
+      "concentration": "500nM",
+      "id": 11,
+      "time": "48h"
+    }
+  ],
+  "project": "MUTE",
+  "schema_version": 1,
+  "source_training_files": {
+    "formal80": {
+      "path": "data/reference/overhang_shared_site_20260802/formal80/source_metadata/MIB_ss_formal80_train_metadata.csv",
+      "sha256": "b3e574187315d8f325c56c833c12f2753a8b89841b0623597bb79978b93aad54"
+    },
+    "strict80": {
+      "path": "data/reference/overhang_shared_site_20260802/strict80/source_metadata/MIB_ss_strict80_train_metadata.csv",
+      "sha256": "ced9e250fb2c342a7ca2fa6863e0811aeea0c294b4c8cf8840f0f33e2f628063"
+    }
+  },
+  "zero_id_meaning": "关闭显式联合向量；保留独立字段和真实presence"
+}

@@ -1,0 +1,54 @@
+{
+  "celltype_vocab": {
+    "BE(2)-C": 1,
+    "COS-7": 2,
+    "Hela": 3,
+    "Hep3B": 4,
+    "HepG2": 5,
+    "Huh7": 6,
+    "Neuro2a Cells": 7,
+    "Primary Human Hepatocytes": 8,
+    "Primary Monkey Hepatocytes": 9,
+    "Primary Mouse Hepatocytes": 10
+  },
+  "concentration_vocab": {
+    "0.1nM": 1,
+    "100nM": 5,
+    "10nM": 3,
+    "1nM": 2,
+    "500nM": 6,
+    "50nM": 4
+  },
+  "condition_id_map": "data/reference/overhang_shared_site_20260802/condition_id_map.json",
+  "condition_id_map_schema_version": 1,
+  "condition_id_map_sha256": "1df6805b702fe73e168db82beb80404f2587209f2daf5234e55771cbbe6f6471",
+  "condition_id_scheme": "concentration_time",
+  "env_ids_schema_version": 3,
+  "environment_schema_version": 3,
+  "label_positive_threshold": 0.7,
+  "log_concentration_mean": 0.3338664598190213,
+  "log_concentration_std": 0.9948014949591198,
+  "missing_id": 0,
+  "normalization": {
+    "concentration_ddof": 0,
+    "csv_decimal_places": 6,
+    "time_ddof": 1
+  },
+  "num_cell_type": 11,
+  "num_concentration": 7,
+  "num_condition": 12,
+  "num_time": 4,
+  "time_hour_mean": 29.895596133190118,
+  "time_hour_std": 10.73485209966334,
+  "time_id_map": {
+    "24h": 1,
+    "48h": 2,
+    "72h": 3,
+    "missing": 0
+  },
+  "time_missing_encoding": [
+    0,
+    0.0
+  ],
+  "time_stats_source": "MIB_ss_formal80_train"
+}

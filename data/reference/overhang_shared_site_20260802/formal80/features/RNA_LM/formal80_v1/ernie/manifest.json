@@ -1,0 +1,58 @@
+{
+  "checkpoint_sha256": "50ac42d4a2af361b8a7d9fb62546e3f380c32893b179554609440339a6676851",
+  "component": "ernie",
+  "dataset_files": {
+    "MIB_ss_formal80_test": "data/reference/overhang_shared_site_20260802/formal80/data/MIB_ss_formal80_test.csv",
+    "MIB_ss_formal80_train": "data/reference/overhang_shared_site_20260802/formal80/data/MIB_ss_formal80_train.csv",
+    "MIB_ss_formal80_valid": "data/reference/overhang_shared_site_20260802/formal80/data/MIB_ss_formal80_valid.csv"
+  },
+  "datasets": {
+    "MIB_ss_formal80_test": "1f3999555469a35190d7b72c041984ea2d277ec368b9e1501fce68621c06586f",
+    "MIB_ss_formal80_train": "fcad1677b7af5d1e6703a70f1743a59c77ad4a198d95b0a74fac6193d9e24638",
+    "MIB_ss_formal80_valid": "9a20bd90c67bb8a8ea1fab8cf864128c9d0c8d0b095fe6cd9a6479d4142c1a7c"
+  },
+  "dtype": "float32",
+  "files": {
+    "mrna_tokens.npy": "03128130066b5e67701c525f637d703e6fe5387b46ee4a62da5d1a208cda38d8",
+    "sirna_tokens.npy": "8b586a297ed5d45c7a6c6c606d669e8987246d26460aab8d5ab508d4ad141de4"
+  },
+  "maps": {
+    "MIB_ss_formal80_test": {
+      "path": "maps/MIB_ss_formal80_test.npz",
+      "rows": 3993,
+      "sha256": "28242d7db45993f95dde8b63d917655f30bbe12a78cf515acd93a4df5aa0ea5c",
+      "source_indices_preserved": true,
+      "source_sha256": "00c617aa827c8f3046dc33d40590ac6d8c8cf0f5e4990fef79a67f5377702437"
+    },
+    "MIB_ss_formal80_train": {
+      "path": "maps/MIB_ss_formal80_train.npz",
+      "rows": 31975,
+      "sha256": "c142c2d0b3e1ee1b4a2df0eaa3db5d25166e9f27801e761615fd69a97ade3ce2",
+      "source_indices_preserved": true,
+      "source_sha256": "99465a42769ac0e03bc48fcc8f906ccdcf97123a4955982fd99c67cb826b76d3"
+    },
+    "MIB_ss_formal80_valid": {
+      "path": "maps/MIB_ss_formal80_valid.npz",
+      "rows": 3994,
+      "sha256": "0fba0d0d307edde475ea4c62627b2dfee4672978b4c9950d3f73fcd387abce90",
+      "source_indices_preserved": true,
+      "source_sha256": "240bb3436976051696c8b22f69651fd03c0a6c98c45c12e4a15183a9e50be876"
+    }
+  },
+  "mrna_count": 10404,
+  "mrna_shape": [
+    10404,
+    63,
+    768
+  ],
+  "numeric_values_preserved": true,
+  "schema_version": 2,
+  "sirna_count": 10577,
+  "sirna_shape": [
+    10577,
+    21,
+    768
+  ],
+  "source_arrays_read_only": true,
+  "source_manifest_sha256": "78249b09db36735a606b1b4e0733601d873480fbc8d78101136b2df63dd0b7c3"
+}

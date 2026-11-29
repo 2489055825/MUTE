@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+/result/
+/third_party/
+/data/process_demo/input_raw/
+/data/reference/*/*/data/
+/data/reference/*/*/source_metadata/
+/data/reference/*/*/features/RNA_LM/*/ernie/*.npy
+/data/reference/*/*/features/RNA_LM/*/ernie/maps/

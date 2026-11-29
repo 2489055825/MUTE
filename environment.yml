@@ -1,0 +1,26 @@
+# MUTE 统一环境，2026-10-31 更新；面向 Linux x86_64 云端/HPC。
+# 训练、评估、ECFP/MACCS 和 overhang 指纹共用此环境。
+# 核心版本沿用本地已验证组合；SPOT-RNA、ERNIE-RNA 保留专用环境。
+name: mute
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8.20
+  - pip=24.2
+  - numpy=1.24.3
+  - pandas=2.0.3
+  - scipy=1.10.1
+  - scikit-learn=1.3.1
+  - matplotlib-base=3.7.3
+  # 化学指纹：NumPy、Pandas、RDKit，以及 pip 段的 openpyxl。
+  - rdkit=2023.09.6
+  # 项目 FASTA 输入准备工具需要 Bio.SeqIO。
+  - biopython=1.83
+  - pip:
+      - torch==2.2.1
+      - torchvision==0.17.1
+      - tqdm==4.66.1
+      - openpyxl==3.1.5
