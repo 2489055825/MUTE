@@ -149,7 +149,8 @@ def worker_python(override, name):
         candidate = Path(sys.prefix).parent / name / "bin/python"
     if not candidate.is_file():
         raise FileNotFoundError("feature interpreter missing: {}; specify its --*_python option".format(candidate))
-    return candidate.resolve()
+    # The SPOT-RNA virtual environment uses a symlink to the system Python.
+    return candidate.absolute() if name == "spot-rna" else candidate.resolve()
 
 
 def run_worker(args, kind, requests):
@@ -164,9 +165,18 @@ def run_worker(args, kind, requests):
                "--project_root", str(args.project_root), "--kind", kind,
                "--request", str(request), "--output_dir", str(output),
                "--device", device, "--threads", str(args.threads)]
+    env = os.environ.copy()
+    if kind == "spot" and device != "cpu":
+        # TensorFlow's NVIDIA wheels ship shared libraries inside the Python environment.
+        libraries = interpreter.parent.parent.glob("lib/python*/site-packages/nvidia/*/lib")
+        library_paths = sorted(str(path) for path in libraries if path.is_dir())
+        if library_paths:
+            if env.get("LD_LIBRARY_PATH"):
+                library_paths.append(env["LD_LIBRARY_PATH"])
+            env["LD_LIBRARY_PATH"] = os.pathsep.join(library_paths)
     print("[features] {}: {} unique inputs".format(kind, len(requests)), flush=True)
     with (output / "worker.log").open("w") as log:
-        process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+        process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=env)
     if process.returncode:
         raise RuntimeError("{} worker could not complete (exit {}); see {}".format(kind, process.returncode, output / "worker.log"))
     return json.loads((output / "status.json").read_text())
@@ -275,7 +285,8 @@ def add_feature_arguments(parser):
     parser.add_argument("--spot_python")
     parser.add_argument("--ernie_python")
     parser.add_argument("--feature_device", default="cpu")
-    parser.add_argument("--spot_device", default="cpu")
+    parser.add_argument("--spot_device", default="auto",
+                        help="SPOT-RNA device: auto (GPU if visible, otherwise CPU), cpu, or cuda:N")
     parser.add_argument("--threads", type=int, default=2)
 
 

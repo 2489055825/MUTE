@@ -19,8 +19,8 @@
     "data/process_demo/scripts/remove_3prime_overhang.py": "7cf7d40866fa6ec02d9cc15566f908babc8a6fb02aea8a71fbd596cd93e8fe58",
     "data/process_demo/scripts/utils/sense_filter.py": "7267191ededb0f1efb6d3563947a0599e2af01f15d4ae7c4639aab0aaa929d77",
     "scripts/feature_contract.py": "19704e6d3c5849338c9f6e99498973bf56f7b6aadb9595742f76b0e4bbddf017",
-    "scripts/feature_preparation.py": "bc01764399b00e94018e1ecc3cc6d5da379bed7da50b3e1eb11c5b2ce9beabee",
-    "scripts/feature_workers.py": "30031e799fce3f9e620888aefee57b1bd5f169c97696dc9d4744077cf933a569",
+    "scripts/feature_preparation.py": "f5e55ee92c56ae527df5d0bbf3d5dc21ff7fe6b980b248b201b1fb37a9706785",
+    "scripts/feature_workers.py": "e35c090efacf10144f2bfafc548a92d47ee5e6c0de44f71f6c4c898849fd51d3",
     "scripts/sequence_encoding.py": "e47511cf77f07958ebee793426dac6ff155d7c96098f77d796f8a32a5c50c292",
     "third_party/ERNIE-RNA/pilot_run_20260711/ernie_rna/checkpoint/ERNIE-RNA_pretrain.pt": "50ac42d4a2af361b8a7d9fb62546e3f380c32893b179554609440339a6676851",
     "third_party/ERNIE-RNA/repository/extract_embedding.py": "a4ca12787a5a59554162a5b0d4ad8381266dc9d5f203177f800e344fcaba73b9",
@@ -166,9 +166,9 @@
       "torch": "1.10.0"
     },
     "spot": {
-      "numpy": "1.16.4",
-      "python": "3.6.13",
-      "tensorflow": "1.14.0"
+      "numpy": "1.26.4",
+      "python": "3.10.12",
+      "tensorflow": "2.15.1"
     }
   }
 }

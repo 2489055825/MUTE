@@ -12,10 +12,12 @@ ERNIE-RNA 环境。
 | 环境 | 校验的版本 |
 | --- | --- |
 | `mute` | Python 3.8.20、NumPy 1.24.3、RDKit 2023.09.6 |
-| `spot-rna` | Python 3.6.13、NumPy 1.16.4、TensorFlow 1.14.0 |
+| `spot-rna` | Python 3.10.12、NumPy 1.26.4、TensorFlow 2.15.1 |
 | `ernie-rna-pilot` | Python 3.9.16、NumPy 1.24.3、PyTorch 1.10.0 |
 
-在 SPOT-RNA 的 Python 环境中，以 TensorFlow 1.14.0 安装其上游依赖。
+在 `spot-rna` 的 Python 3.10.12 环境中安装 `tensorflow[and-cuda]==2.15.1`、
+`numpy==1.26.4`、`pandas==2.2.3`、`tqdm==4.67.1` 和 `six==1.17.0`。
+SPOT-RNA 通过 TensorFlow 的 `tf.compat.v1` 接口加载现有的五套权重。
 ERNIE-RNA 的 Linux 使用说明见对应版本的上游仓库。环境安装在其他路径时，
 可以用 `--spot_python`、`--ernie_python` 和 `--chemistry_python`
 指定三个解释器。
@@ -136,8 +138,15 @@ python "$MUTE_ROOT/scripts/infer.py" \
   --project_root "$MUTE_ROOT" \
   --input_csv "data/inference_examples/patent_example.csv" \
   --output_dir "result/inference/patent_example" \
-  --prediction_mode auto --device cpu --feature_device cpu --spot_device cpu
+  --prediction_mode auto --device cpu --feature_device cpu --spot_device auto
 ```
+
+`--spot_device auto` 为默认值，使用 SPOT-RNA 环境中 TensorFlow 可见的第一张 GPU，
+无可见 GPU 时使用同一环境的 CPU。`--spot_device cpu` 强制用 CPU，
+`--spot_device cuda:N` 指定 TensorFlow 可见列表中的编号。显式指定的 GPU 不可用，
+或者选中的 GPU 在初始化或执行时失败，任务会报错。实际选中的设备记录在
+`features/spot/worker.log`。`--device` 和 `--feature_device` 分别指定 MUTE 主模型和
+ERNIE-RNA 的设备。
 
 ## 6. 输出文件
 

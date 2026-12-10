@@ -1,8 +1,9 @@
-"""Feature workers, including the Python 3.6 / TensorFlow 1 SPOT runtime."""
+"""Feature workers for chemistry, ERNIE-RNA, and SPOT-RNA."""
 
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -54,13 +55,42 @@ def ernie(args, requests):
 
 
 def spot(args, requests):
-    os.environ["CUDA_VISIBLE_DEVICES"] = "-1" if args.device == "cpu" else args.device.split(":")[-1]
+    if args.device == "cpu":
+        os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+    else:
+        # Use the asynchronous CUDA allocator for SPOT-RNA's large intermediate tensors.
+        os.environ["TF_GPU_ALLOCATOR"] = "cuda_malloc_async"
     import tensorflow as tf
+
+    tf1 = tf.compat.v1
+    tf1.disable_v2_behavior()
+    tf.config.experimental.enable_tensor_float_32_execution(False)
+    gpus = tf.config.list_physical_devices("GPU") if args.device != "cpu" else []
+    gpu_index = None
+    if args.device == "auto" and gpus:
+        gpu_index = 0
+    elif args.device not in ("auto", "cpu"):
+        match = re.fullmatch(r"cuda:([0-9]+)", args.device)
+        if match is None:
+            raise ValueError("SPOT-RNA device must be auto, cpu, or cuda:N")
+        gpu_index = int(match[1])
+        if gpu_index >= len(gpus):
+            raise RuntimeError("SPOT-RNA cannot use {}: TensorFlow sees {} GPU(s)".format(args.device, len(gpus)))
+    config = tf1.ConfigProto(intra_op_parallelism_threads=args.threads,
+                             inter_op_parallelism_threads=args.threads,
+                             allow_soft_placement=True)
+    if gpu_index is None:
+        config.device_count["GPU"] = 0
+    else:
+        config.gpu_options.visible_device_list = str(gpu_index)
+        config.gpu_options.allow_growth = True
+    print("SPOT-RNA device: {}".format("cpu" if gpu_index is None else "cuda:{}".format(gpu_index)), flush=True)
+
     repo = args.project_root / "third_party/SPOT-RNA"
     sys.path.insert(0, str(repo))
     from utils.utils import create_tfr_files, output_mask
 
-    tf.logging.set_verbosity(tf.logging.ERROR)
+    tf1.logging.set_verbosity(tf1.logging.ERROR)
     (args.output_dir / "input_tfr_files").mkdir(exist_ok=True)
     status = {}
     outputs = {}
@@ -76,13 +106,11 @@ def spot(args, requests):
 
     for model_index in range(5):
         graph = tf.Graph()
-        config = tf.ConfigProto(intra_op_parallelism_threads=args.threads,
-                                inter_op_parallelism_threads=args.threads,
-                                allow_soft_placement=True)
-        config.gpu_options.allow_growth = True
-        with graph.as_default(), tf.Session(graph=graph, config=config) as session:
+        with graph.as_default(), tf1.Session(graph=graph, config=config) as session:
+            if gpu_index is not None and not any(device.device_type == "GPU" for device in session.list_devices()):
+                raise RuntimeError("SPOT-RNA could not initialize the selected GPU")
             prefix = str(repo / "SPOT-RNA-models" / ("model" + str(model_index)))
-            saver = tf.train.import_meta_graph(prefix + ".meta")
+            saver = tf1.train.import_meta_graph(prefix + ".meta")
             saver.restore(session, prefix)
             initializer = graph.get_operation_by_name("make_initializer_2")
             prediction = graph.get_tensor_by_name("output_FC/fully_connected/BiasAdd:0")
@@ -105,6 +133,8 @@ def spot(args, requests):
                     matrix *= output_mask(sequence)
                     outputs[key].append(matrix)
                 except (ValueError, tf.errors.OpError) as error:
+                    if gpu_index is not None and isinstance(error, tf.errors.OpError):
+                        raise RuntimeError("SPOT-RNA GPU execution failed for window {}".format(key)) from error
                     status[key] = {"status": "error", "reason": str(error)}
         print("SPOT model {}/5 complete".format(model_index + 1), flush=True)
     for key, values in outputs.items():

@@ -61,7 +61,7 @@
     "time_stats_source": "MIB_ss_strict80_train"
   },
   "feature_reference": "data/reference/overhang_shared_site_20260802/features/modification_feature_reference.json",
-  "feature_reference_sha256": "69d12bea52d968e03d0838c993a1e14b0430d6446c7fa7cd49c63a87b6e77b67",
+  "feature_reference_sha256": "246700f56c170fdd76aeb9e188d02e53a2f204f00819cc67c3f8286a1e3018f6",
   "fp_bank": "data/reference/overhang_shared_site_20260802/strict80/features/fingerprint/MIB_ss/fingerprints_21nt_dense.npz",
   "fp_bank_sha256": "d53f10e65910781d14881ed5ae321e3fb295018b6da06e7a3ed0b8adc2f01206",
   "fp_dim": 32,
