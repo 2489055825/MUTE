@@ -49,9 +49,9 @@ sample_id,sense_sequence,sense_modifications,antisense_sequence,antisense_modifi
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
 | `sample_id` | 否 | 用户定义的样本标识。省略或留空时按行号生成。 |
-| `sense_sequence` | 是 | 完整正义链，5' 到 3'，长度为 21 或 23 nt。 |
+| `sense_sequence` | 是 | 完整正义链，5' 到 3'。 |
 | `sense_modifications` | 是 | 与正义链逐位对应的修饰 token，使用空格分隔。 |
-| `antisense_sequence` | 是 | 完整反义链，5' 到 3'，长度为 21 或 23 nt。 |
+| `antisense_sequence` | 是 | 完整反义链，5' 到 3'。 |
 | `antisense_modifications` | 是 | 与反义链逐位对应的修饰 token，使用空格分隔。 |
 | `mrna_sequence` | 是 | 完整 mRNA 序列，不是只截取的靶位点片段。 |
 | `binding_site_start` | 否 | 反义链 5' 端第一个碱基在 mRNA 上对应的 0-based 坐标。留空时自动定位。 |
@@ -63,7 +63,7 @@ sample_id,sense_sequence,sense_modifications,antisense_sequence,antisense_modifi
 
 修饰 token 必须逐位提供，数量必须与对应序列长度完全相同。未修饰位置也要使用项目标准 token（例如 `OA`、`OC`、`OG`、`OU`），不能留空、使用 `none` 或使用未知修饰占位。未知修饰（包括 `OX`）会导致该行报错。已知但缺少 SMILES 的 token（当前为 `H*`）在用户推理中以 `MISSING_SMILES` 拒绝；训练准备保留其既有显式零指纹并记录，不能合并为未知修饰或计算失败。已提供无效 SMILES 和指纹计算异常直接报错。
 
-用户应填写包含 3' overhang 的完整两条链。不要自行删除 overhang，也不要新增 overhang 列。程序会自动识别并拆分。
+用户应填写包含原有 3' overhang 的完整两条链。每条链均须非空，可以提交不同长度的完整链。程序先识别并拆分 overhang，再将每条核心链各自规范化为模型所需的 21 nt。
 
 示例见 [两行专利输入](data/inference_examples/patent_example.csv)。
 
@@ -90,10 +90,10 @@ sample_id,sense_sequence,sense_modifications,antisense_sequence,antisense_modifi
 执行 `scripts/infer.py --input_csv ...` 时，程序按以下顺序处理每一行：
 
 1. 读取 CSV，保留原始字段、输入行号和 `sample_id`。
-2. 校验序列字符、链长、修饰数量和修饰 token。
+2. 校验序列非空、碱基字符、修饰数量和修饰 token。
 3. 使用现有 overhang 算法拆分 3' overhang，并保持序列与修饰逐位对齐。
 4. 使用用户提供的 `binding_site_start`，或执行两阶段自动定位。
-5. 构造 63 nt 的 mRNA 模型窗口，并将核心正义链、反义链规范化为 21 nt。短 mRNA 的 SPOT-RNA 计算使用真实全长；只有模型窗口越过真实边界的位置才用 `X` 和零结构特征补齐。
+5. 构造 63 nt 的 mRNA 模型窗口。每条核心链和对应修饰各自保留 5' 端前 21 位，短核心的序列在 3' 端补 `X`，修饰指纹补零。短 mRNA 的 SPOT-RNA 计算使用真实全长；只有模型窗口越过真实边界的位置才用 `X` 和零结构特征补齐。
 6. 计算 24 维 TD 热力学特征。
 7. 对标准修饰 token 逐位查表，生成正义链和反义链各 `21 x 2048` 的 ECFP。
 8. 调用 SPOT-RNA 计算结构，再提取 `63 x 8` 的结构特征。
@@ -124,9 +124,11 @@ python "$MUTE_ROOT/scripts/infer.py" \
 输出目录应是新目录。预计算特征须使用匹配的 `MUTE_prepared_features_v2`，
 并符合模型绑定的来源、运行环境和文件校验值。
 
+特征包的清单必须匹配当前源码和冻结的特征生成来源。由较早版本生成的特征包须从原始 CSV 重新生成后再复用，可以使用旧包内保存的 `input.csv`。
+
 ### 从 CSV 推理
 
-私有仓库的当前提交暂缺特征来源校验要求的 SMILES 工作簿。补齐该文件及
+GitHub 仓库未随源码提供特征来源校验所需的 SMILES 工作簿。补齐该文件及
 上述第三方依赖后，可用以下命令运行两行示例。
 
 ```bash
@@ -162,6 +164,8 @@ python "$MUTE_ROOT/scripts/infer.py" \
 `features/` 目录包含原始 `input.csv` 快照、`rows.csv`、`model_inputs.csv`、`features.npz` 和 `manifest.json`。新格式名为 `MUTE_prepared_features_v2`，prepared schema2 与训练 LM manifest2 是不同契约。其中 `features.npz` 保存 TD、ECFP、SPOT、overhang 和 ERNIE 数组，`input_indices` 记录每个成功特征行对应的原始输入行。
 
 新包记录输入与三份产物的实际 hash、逐行身份、成功/错误映射、生成代码与化学映射、SPOT五模型和ERNIE权重/编码规则签名，以及实际 worker 的 Python/NumPy/Torch/TensorFlow/RDKit 版本。未运行的 worker 不冒充已执行。读取时按 token 名称逐 bit 核对化学表和逐位 ID，PAD固定为零；验收通过后才将表绑定给每个集成成员。
+
+生成特征包时，程序计算当前 `feature_contract.py` 和 `feature_preparation.py` 的 SHA-256，核对其他来源与冻结特征参考的一致性，并记录实际签名。复用时，程序重新计算这两份源码的 SHA-256，结合冻结特征参考核对包的来源。
 
 ## 7. 错误处理
 

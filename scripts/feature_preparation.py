@@ -86,8 +86,6 @@ def prepare_sequence_identity(row, root, tokens):
     sense = normalize_sequence(row.get("sense_sequence"), "sense_sequence")
     antisense = normalize_sequence(row.get("antisense_sequence"), "antisense_sequence")
     mrna = normalize_sequence(row.get("mrna_sequence"), "mrna_sequence")
-    if len(sense) not in (21, 23) or len(antisense) not in (21, 23):
-        raise RowError("INVALID_STRAND_LENGTH", "each supplied strand must contain 21 or 23 nucleotides")
     modifications = []
     for strand, sequence in (("sense", sense), ("antisense", antisense)):
         values = str(row.get(strand + "_modifications") or "").split()

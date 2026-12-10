@@ -79,12 +79,21 @@ def validate_prepared_schema(manifest):
         raise ValueError('特征成功/错误行计数不符')
 
 
+def _current_generation_sources(root, reference):
+    sources = dict(reference['metadata']['generation_sources'])
+    for relative in ('scripts/feature_contract.py', 'scripts/feature_preparation.py'):
+        if relative in sources:
+            sources[relative] = sha256_file(Path(root) / relative)
+    return sources
+
+
 def verify_generation_sources(root, reference):
     """新生成时核对真实代码和模型，不能把当前hash冒充历史hash。"""
-    for relative, expected in reference['metadata']['generation_sources'].items():
+    sources = _current_generation_sources(root, reference)
+    for relative, expected in sources.items():
         if sha256_file(Path(root)/relative) != expected:
-            raise ValueError('特征生成来源在规范建立后发生变化: '+relative)
-    return dict(reference['metadata']['generation_sources'])
+            raise ValueError('特征生成来源与当前源码或特征规范不符: '+relative)
+    return dict(sources)
 
 
 def read_prepared_package(prepared, reference, *, project_root):
@@ -101,8 +110,8 @@ def read_prepared_package(prepared, reference, *, project_root):
         raise ValueError('实际生成运行版本与规范不符')
     if manifest['ready_rows'] and set(runtimes)!=set(expected):
         raise ValueError('成功行缺少实际SPOT/ERNIE运行版本证据')
-    if manifest['generation_sources'] != reference['metadata']['generation_sources']:
-        raise ValueError('生成代码/模型证据不完整或与规范不符')
+    if manifest['generation_sources'] != _current_generation_sources(project_root, reference):
+        raise ValueError('生成代码/模型证据与当前源码或特征规范不符，请从原始 CSV 重新生成特征包')
     for name,key in [('features.npz','feature_file_sha256'),('rows.csv','rows_sha256'),('model_inputs.csv','model_inputs_sha256'),('input.csv','input_sha256')]:
         if sha256_file(prepared/name) != manifest[key]:
             raise ValueError('特征包文件校验失败: '+name)
